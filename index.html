@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11100e">
+<title>AI Book Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11100e;color:#eee;font-family:Arial,sans-serif}
+header{padding:22px 16px;border-bottom:1px solid #44351e}
+h1{color:#d5aa58;margin:0;font-size:25px}
+header p{color:#aaa;font-size:12px}
+main{padding:18px;max-width:800px;margin:auto}
+button{background:#c49a49;color:#17130b;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;cursor:pointer}
+input,textarea{width:100%;background:#201e1a;color:white;border:1px solid #55452a;padding:13px;border-radius:8px;margin:8px 0;font:inherit}
+textarea{min-height:220px;resize:vertical;line-height:1.6}
+.card{background:#1c1a16;border:1px solid #403522;padding:16px;border-radius:12px;margin:12px 0}
+.muted{color:#aaa;font-size:13px}
+.hidden{display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.secondary{background:#39342a;color:white}
+</style>
+</head>
+<body>
+<header>
+<h1>AI BOOK STUDIO</h1>
+<p>WRITE • RESEARCH • VERIFY • PUBLISH</p>
+</header>
+
+<main>
+<section id="home">
+<h2>My Library</h2>
+<p class="muted">Your personal book collection</p>
+<button onclick="newBook()">+ Create New Book</button>
+<div id="books"></div>
+</section>
+
+<section id="editor" class="hidden">
+<button class="secondary" onclick="goHome()">← Library</button>
+<h2>Book Editor</h2>
+<input id="title" placeholder="Book title">
+<input id="author" placeholder="Author name">
+<input id="chapter" placeholder="Chapter title">
+<textarea id="content" placeholder="Start writing your book here..."></textarea>
+<div class="actions">
+<button onclick="saveBook()">Save Book</button>
+<button class="secondary" onclick="goHome()">Back</button>
+</div>
+<p id="status" class="muted"></p>
+</section>
+</main>
+
+<script>
+let books=JSON.parse(localStorage.getItem("books")||"[]");
+let current=-1;
+
+function store(){
+localStorage.setItem("books",JSON.stringify(books));
+}
+
+function render(){
+document.getElementById("books").innerHTML="";
+books.forEach((b,i)=>{
+let div=document.createElement("div");
+div.className="card";
+let name=document.createElement("h3");
+name.textContent=b.title||"Untitled Book";
+let info=document.createElement("p");
+info.className="muted";
+info.textContent=b.chapter||"No chapter yet";
+let btn=document.createElement("button");
+btn.textContent="Open Book";
+btn.onclick=()=>openBook(i);
+div.append(name,info,btn);
+document.getElementById("books").append(div);
+});
+}
+
+function newBook(){
+current=-1;
+document.getElementById("title").value="";
+document.getElementById("author").value="";
+document.getElementById("chapter").value="";
+document.getElementById("content").value="";
+showEditor();
+}
+
+function openBook(i){
+current=i;
+let b=books[i];
+document.getElementById("title").value=b.title;
+document.getElementById("author").value=b.author;
+document.getElementById("chapter").value=b.chapter;
+document.getElementById("content").value=b.content;
+showEditor();
+}
+
+function showEditor(){
+document.getElementById("home").classList.add("hidden");
+document.getElementById("editor").classList.remove("hidden");
+}
+
+function goHome(){
+document.getElementById("editor").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+render();
+}
+
+function saveBook(){
+let b={
+title:document.getElementById("title").value.trim(),
+author:document.getElementById("author").value.trim(),
+chapter:document.getElementById("chapter").value.trim(),
+content:document.getElementById("content").value
+};
+if(!b.title){
+alert("Please enter a book title");
+return;
+}
+if(current<0) books.push(b);
+else books[current]=b;
+store();
+document.getElementById("status").textContent="Book saved successfully!";
+render();
+}
+
+render();
+</script>
+</body>
+</html>
